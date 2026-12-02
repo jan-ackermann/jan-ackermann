@@ -133,6 +133,32 @@ summary {
     color: #aaa;
 }
 
+/* Writing */
+.writing-page {
+    max-width: 800px;
+    min-height: 50vh;
+}
+
+.writing-page h1 {
+    line-height: 1.2;
+}
+
+.writing-intro {
+    margin-top: 20px;
+}
+
+.writing-empty {
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid #eee;
+    color: #666;
+}
+
+.dark-mode .writing-empty {
+    border-top-color: #333;
+    color: #aaa;
+}
+
 /* Typography */
 h1 {
     margin: 0;
@@ -566,6 +592,26 @@ footer {
 
 footer p {
     margin: 5px 0;
+}
+
+.footer-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin: 5px 0;
+}
+
+.footer-links a {
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+    color: var(--link-color);
+    text-decoration: underline;
 }
 
 /* Responsive design */
