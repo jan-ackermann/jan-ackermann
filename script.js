@@ -71,3 +71,71 @@ function collapseOlderNews(visibleCount = 5) {
     items.slice(visibleCount).forEach((item) => details.appendChild(item));
     newsList.appendChild(details);
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (navigator.clipboard?.writeText) {
+        for (const template of document.querySelectorAll('.citation')) {
+            const link = template.previousElementSibling;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'copy-citation';
+            button.textContent = 'BibTeX';
+            button.title = 'Copy arXiv citation';
+            link.replaceWith(button);
+            enableCopy(button, template.content.textContent, link);
+        }
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    for (const link of document.querySelectorAll('[data-preview]')) {
+        let video;
+        function play() {
+            if (reducedMotion.matches) return;
+            if (!video) {
+                video = document.createElement('video');
+                video.muted = true;
+                video.playsInline = true;
+                video.setAttribute('aria-hidden', 'true');
+                video.src = link.dataset.preview;
+                video.onplaying = () => video.hidden = false;
+                video.onended = stop;
+                video.hidden = true;
+                link.append(video);
+            }
+            video.play().catch(() => { video.hidden = true; });
+        }
+        function stop() {
+            if (!video) return;
+            video.pause();
+            video.hidden = true;
+            video.currentTime = 0;
+        }
+        link.addEventListener('pointerenter', event => {
+            if (event.pointerType === 'mouse') play();
+        });
+        link.addEventListener('pointerleave', stop);
+        link.addEventListener('focus', () => {
+            if (link.matches(':focus-visible')) play();
+        });
+        link.addEventListener('blur', stop);
+        reducedMotion.addEventListener('change', stop);
+    }
+});
+
+function enableCopy(button, value, fallback) {
+    const label = button.textContent;
+    button.setAttribute('aria-live', 'polite');
+    let timer;
+    button.addEventListener('click', async () => {
+        clearTimeout(timer);
+        try {
+            await navigator.clipboard.writeText(value);
+            button.textContent = 'Copied';
+        } catch {
+            button.replaceWith(fallback);
+            fallback.focus();
+            return;
+        }
+        timer = setTimeout(() => { button.textContent = label; }, 1800);
+    });
+}

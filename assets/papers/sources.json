@@ -90,7 +90,12 @@
         "white",
         "-extent",
         "1040x780"
-      ]
+      ],
+      "video_preview": {
+        "source_url": "https://y-zheng18.github.io/FluidGen/static/videos/shapes/horse_wingdragon_rgb.mp4",
+        "output": "fluidgen.mp4",
+        "processing": "Full clip, scaled to 512 px wide, H.264 without audio."
+      }
     },
     {
       "slug": "lot-diffusion",
@@ -352,7 +357,12 @@
           "y": 460
         }
       ],
-      "composition_note": "Selected panels retain original image pixels and callouts. Only layout and labels are changed; no generated or retouched scientific content."
+      "composition_note": "Selected panels retain original image pixels and callouts. Only layout and labels are changed; no generated or retouched scientific content.",
+      "video_preview": {
+        "source_url": "https://geometryflow.github.io/assets/videos/qual_fig/car_ours.mp4",
+        "output": "geoflow.mp4",
+        "processing": "Full clip, scaled to 512 px wide, H.264 without audio."
+      }
     },
     {
       "slug": "bullettime",
@@ -395,7 +405,12 @@
         "white",
         "-extent",
         "1040x780"
-      ]
+      ],
+      "video_preview": {
+        "source_url": "https://19reborn.github.io/Bullet4D/static/assets/wan/1127_bee_1/gen.mp4",
+        "output": "bullettime.mp4",
+        "processing": "Full clip, scaled to 512 px wide, H.264 without audio."
+      }
     },
     {
       "slug": "cl-splats",
