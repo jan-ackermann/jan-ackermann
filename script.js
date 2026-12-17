@@ -51,7 +51,47 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById("darkModeToggle").addEventListener("click", toggleDarkMode);
     document.getElementById("current-year").textContent = new Date().getFullYear();
     collapseOlderNews();
+    setupPaperFilters();
 });
+
+function setupPaperFilters() {
+    const filters = document.querySelector('.paper-filters');
+    if (!filters) return;
+
+    const buttons = filters.querySelectorAll('button');
+    const papers = [...document.querySelectorAll('.publication-card')];
+    const matches = (paper, topic) => topic === 'all' || paper.dataset.topic === topic;
+
+    function select(topic) {
+        for (const button of buttons) {
+            button.setAttribute('aria-pressed', button.dataset.filter === topic);
+        }
+        for (const paper of papers) {
+            paper.hidden = !matches(paper, topic);
+        }
+    }
+
+    for (const button of buttons) {
+        const topic = button.dataset.filter;
+        button.addEventListener('click', () => select(topic));
+    }
+    select('all');
+    filters.hidden = false;
+
+    // Reveal a hidden target before the browser follows a News link, even for a repeated hash.
+    function revealPaper(hash) {
+        const paper = document.getElementById(hash.slice(1));
+        if (!paper?.hidden || !papers.includes(paper)) return;
+        select('all');
+        paper.scrollIntoView();
+    }
+    for (const link of document.querySelectorAll('#news a[href^="#"]')) {
+        link.addEventListener('click', event => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey) revealPaper(link.hash);
+        });
+    }
+    window.addEventListener('hashchange', () => revealPaper(location.hash));
+}
 
 function collapseOlderNews(visibleCount = 5) {
     const newsList = document.querySelector(".news-list");

@@ -365,6 +365,25 @@
       }
     },
     {
+      "slug": "image2garment",
+      "arxiv": "2601.09658",
+      "source": "Project baseline comparison, hit_row006 input and Image2Garment simulation",
+      "source_url": "https://image2garment.github.io/figures/input_hit_row006.png",
+      "retrieved_utc_date": "2026-12-17",
+      "alt": "Input image of a woman in a burgundy dress beside the reconstructed dress moving on a simulated figure",
+      "output": "image2garment.webp",
+      "output_dimensions": [
+        1040,
+        780
+      ],
+      "description": "Fixed input image on the left, simulation frame 43 on the right. Both panels are labeled.",
+      "preview": {
+        "source_url": "https://image2garment.github.io/videos/baselines/hit_row006_ours.mp4",
+        "output": "image2garment.mp4",
+        "processing": "Full 80-frame simulation alongside the fixed input, cropped and scaled to 640 x 480, H.264 without audio."
+      }
+    },
+    {
       "slug": "bullettime",
       "arxiv": "2512.05076",
       "source": "Figures/results/teaser_1113.pdf",

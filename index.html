@@ -30,8 +30,8 @@
     <link rel="icon" type="image/svg+xml" sizes="any" href="favicon_io/favicon.svg?v=20261213-serif">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon_io/apple-touch-icon.png?v=20261213-serif">
     <link rel="manifest" href="favicon_io/site.webmanifest?v=20261213-serif">
-    <script src="script.js?v=20261214-2"></script>
-    <link rel="stylesheet" href="style.css?v=20261214-3">
+    <script src="script.js?v=20261217-2"></script>
+    <link rel="stylesheet" href="style.css?v=20261217-4">
     <link rel="stylesheet" href="assets/fonts/site-fonts.css">
     <title>Jan Ackermann</title>
 </head>
@@ -102,7 +102,11 @@
             <div class="news-list">
                 <div class="news-item">
                     <span class="news-date">Dec 2026</span>
-                    <span class="news-content">Two papers accepted to 3DV 2027, including <a href="#geoflow">GeoFlow</a>.</span>
+                    <span class="news-content"><a href="#dwd">Decoding Without a Decoder</a> accepted to ICLR 2027.</span>
+                </div>
+                <div class="news-item">
+                    <span class="news-date">Dec 2026</span>
+                    <span class="news-content"><a href="#geoflow">GeoFlow</a> and <a href="#image2garment">Image2Garment</a> accepted to 3DV 2027.</span>
                 </div>
                 <div class="news-item">
                     <span class="news-date">Sep 2026</span>
@@ -147,10 +151,18 @@
         </section>
 
         <section id="publications">
-            <h2>Research</h2>
+            <div class="research-heading">
+                <h2>Research</h2>
+                <div class="paper-filters" role="group" aria-label="Filter papers by topic" hidden>
+                    <button type="button" data-filter="all">All</button>
+                    <button type="button" data-filter="diffusion">Diffusion</button>
+                    <button type="button" data-filter="garments">Fashion</button>
+                    <button type="button" data-filter="other">Other</button>
+                </div>
+            </div>
             <p class="contributions">* and † mark equal contributions within each group.</p>
             <div class="publications-grid">
-                <article class="publication-card" id="dwd">
+                <article class="publication-card" id="dwd" data-topic="diffusion">
                     <a href="https://hanshengchen.com/dwd/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Decoding Without a Decoder project website">
                         <img src="assets/papers/dwd.webp"
@@ -162,7 +174,7 @@
                             Transformers</a></h3>
                         <p class="authors">Hansheng Chen, Shengqu Cai, <b>Jan Ackermann</b>, Rayhan Zirvi,
                             Gordon Wetzstein, Xinchen Yan, Leonidas Guibas</p>
-                        <p class="conference">In Submission</p>
+                        <p class="conference"><abbr title="International Conference on Learning Representations">ICLR</abbr> <span class="year">2027</span></p>
                         <div class="paper-description">
                             <p class="tldr">A linear head predicts pixels directly from a diffusion transformer, removing the need for a separate decoder in latent image and video models.</p>
                         </div>
@@ -185,7 +197,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="fluidgen">
+                <article class="publication-card" id="fluidgen" data-topic="diffusion">
                     <a data-preview="assets/papers/fluidgen.mp4" href="https://y-zheng18.github.io/FluidGen/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="FluidGen project website">
                         <img src="assets/papers/fluidgen.webp"
@@ -220,7 +232,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="lot-diffusion">
+                <article class="publication-card" id="lot-diffusion" data-topic="diffusion">
                     <a href="https://georgenakayama.github.io/lotdiffusion/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Level-of-Token Diffusion project website">
                         <img src="assets/papers/lot-diffusion.webp"
@@ -255,7 +267,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="asymflow">
+                <article class="publication-card" id="asymflow" data-topic="diffusion">
                     <a href="https://hanshengchen.com/asymflow" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Asymmetric Flow Modeling project website">
                         <img src="assets/papers/asymflow.webp"
@@ -290,7 +302,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="foveated">
+                <article class="publication-card" id="foveated" data-topic="other">
                     <a href="https://howardxiao.ca/foveated/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Policy-based Foveated Imaging and Perception project website">
                         <img src="assets/papers/foveated-imaging.webp"
@@ -324,7 +336,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="geoflow">
+                <article class="publication-card" id="geoflow" data-topic="diffusion">
                     <a data-preview="assets/papers/geoflow.mp4" href="https://geometryflow.github.io/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="GeoFlow project website">
                         <img src="assets/papers/geoflow.webp"
@@ -360,7 +372,43 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="bullettime">
+                <article class="publication-card" id="image2garment" data-topic="garments">
+                    <a data-preview="assets/papers/image2garment.mp4" href="https://image2garment.github.io/" target="_blank" rel="noopener"
+                        class="publication-image" aria-label="Image2Garment project website">
+                        <img src="assets/papers/image2garment.webp"
+                            alt="Input image of a woman in a burgundy dress beside the reconstructed dress moving on a simulated figure"
+                            width="1040" height="780"
+                            loading="lazy" decoding="async">
+                    </a>
+                    <div class="publication-content">
+                        <h3 class="paper-title"><a href="https://image2garment.github.io/" target="_blank" rel="noopener">Image2Garment: Simulation-Ready Garment Generation from a Single Image</a></h3>
+                        <p class="authors">Selim Emir Can*, <b>Jan Ackermann*</b>, Kiyohiro Nakayama, Ruofan Liu, Tong Wu, Yang Zheng, Hugo Bertiche, Menglei Chai, Thabo Beeler,
+                            Gordon Wetzstein</p>
+                        <p class="conference"><abbr title="International Conference on 3D Vision">3DV</abbr> <span class="year">2027</span>
+                        </p>
+                        <div class="paper-description">
+                            <p class="tldr">From a single photo, Image2Garment reconstructs a sewing pattern and estimates the fabric properties needed to simulate the garment.</p>
+                        </div>
+                        <div class="paper-links">
+                            <a href="https://arxiv.org/abs/2601.09658" target="_blank" rel="noopener"
+                                class="paper-link">arXiv</a>
+                            <a href="https://image2garment.github.io/" target="_blank" rel="noopener"
+                                class="paper-link">Project</a>
+                            <a class="paper-link" href="https://arxiv.org/bibtex/2601.09658" target="_blank" rel="noopener">BibTeX</a>
+                            <template class="citation">@misc{can2026image2garmentsimulationreadygarmentgeneration,
+      title={Image2Garment: Simulation-ready Garment Generation from a Single Image},
+      author={Selim Emir Can and Jan Ackermann and Kiyohiro Nakayama and Ruofan Liu and Tong Wu and Yang Zheng and Hugo Bertiche and Menglei Chai and Thabo Beeler and Gordon Wetzstein},
+      year={2026},
+      eprint={2601.09658},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2601.09658},
+}</template>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="publication-card" id="bullettime" data-topic="diffusion">
                     <a data-preview="assets/papers/bullettime.mp4" href="https://19reborn.github.io/Bullet4D/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="BulletTime project website">
                         <img src="assets/papers/bullettime.webp"
@@ -397,7 +445,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="cl-splats">
+                <article class="publication-card" id="cl-splats" data-topic="other">
                     <a href="https://cl-splats.github.io/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="CL-Splats project website">
                         <img src="assets/papers/cl-splats.webp"
@@ -435,7 +483,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="aipparel">
+                <article class="publication-card" id="aipparel" data-topic="garments">
                     <a href="https://georgenakayama.github.io/AIpparel/" target="_blank" rel="noopener"
                         class="publication-image" aria-label="AIpparel project website">
                         <img src="assets/papers/aipparel.webp"
@@ -473,7 +521,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="efficient-transformers">
+                <article class="publication-card" id="efficient-transformers" data-topic="other">
                     <a href="https://arxiv.org/abs/2402.13934" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Read Do Efficient Transformers Really Save Computation?">
                         <img src="assets/papers/efficient-transformers.webp"
@@ -509,7 +557,7 @@
                     </div>
                 </article>
 
-                <article class="publication-card" id="maskomaly">
+                <article class="publication-card" id="maskomaly" data-topic="other">
                     <a href="https://arxiv.org/abs/2305.16972" target="_blank" rel="noopener"
                         class="publication-image" aria-label="Read Maskomaly: Zero-shot Mask Anomaly Segmentation">
                         <img src="assets/papers/maskomaly.webp"

@@ -111,7 +111,41 @@ h2 {
 .news-archive summary { margin: 12px 0; }
 
 /* Research */
-#publications h2 { margin-bottom: 0; }
+.research-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-top: 46px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+}
+.research-heading h2 { margin: 0; padding: 0; border: 0; }
+.paper-filters:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    margin-right: -6px;
+}
+.paper-filters button {
+    padding: 7px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--link);
+    font: inherit;
+    font-size: .89rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.paper-filters button:hover { color: var(--ink); }
+.paper-filters button[aria-pressed="true"] {
+    color: var(--ink);
+    text-decoration: underline 2px;
+    text-underline-offset: .42em;
+}
+.paper-filters button:focus-visible { outline-offset: 1px; }
+.publication-card[hidden] { display: none; }
 .publication-card {
     display: grid;
     grid-template-columns: 25% minmax(0, 1fr);
@@ -119,7 +153,7 @@ h2 {
     align-items: start;
     padding-block: 28px;
 }
-.publication-card + .publication-card { border-top: 1px solid var(--rule); }
+.publication-card:not([hidden]) ~ .publication-card { border-top: 1px solid var(--rule); }
 .publication-image { position: relative; align-self: center; width: 100%; min-width: 0; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 5px; }
 .publication-image video {
     position: absolute;
@@ -214,6 +248,9 @@ h2 {
     .profile-image { width: 124px; margin: 0 0 16px; }
     h1 { text-align: center; }
     h2 { font-size: 1.8rem; margin-top: 34px; }
+    .research-heading { margin-top: 34px; gap: 4px; padding-bottom: 0; }
+    .paper-filters:not([hidden]) { width: 100%; margin-right: 0; gap: 0; justify-content: space-between; }
+    .paper-filters button { min-width: 36px; min-height: 44px; padding-inline: 0; font-size: .84rem; }
     .contact-info { align-items: center; gap: 4px; }
     .contact-info p { font-size: .83rem; }
     .social-links { margin: 0; }
