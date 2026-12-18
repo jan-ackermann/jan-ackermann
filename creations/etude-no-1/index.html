@@ -17,7 +17,8 @@ article{position:relative;pointer-events:none;margin-left:5.7vw;width:32vw}
 small{font-size:clamp(10px,.83vw,14px);letter-spacing:.31em;text-transform:uppercase;font-weight:500;color:var(--ice)}
 h1{font:italic normal clamp(44px,6.35vw,122px)/1.1 Georgia,serif;margin:14px 0 18px;letter-spacing:-.065em;white-space:nowrap}
 h1 span{font-style:normal;letter-spacing:-.052em;margin-left:.055em}
-p{margin:0;color:#ccd0d5;font-size:clamp(13px,1.1vw,18px);letter-spacing:.018em;text-wrap:balance;min-height:3em}
+p{margin:0;color:#ccd0d5;font-size:clamp(13px,1.1vw,18px);letter-spacing:.018em;text-wrap:balance}
+.study{display:block;margin-top:5px;color:var(--dim);font-size:clamp(12px,.98vw,16px);letter-spacing:.015em}
 nav,footer{display:flex;align-items:center;gap:clamp(16px,1.7vw,34px)}
 nav{margin-top:clamp(10px,3.2vh,48px)}
 button{pointer-events:auto;color:var(--dim);font:inherit;font-size:clamp(12px,1vw,16px);cursor:pointer;background:none;padding:10px 0;border:0;border-bottom:1px solid transparent}
@@ -29,21 +30,23 @@ footer button{font-size:12px}
 footer button:first-of-type{border-left:1px solid #ffffff36;padding:0 0 0 1.7vw}
 @media(max-width:970px) and (orientation:landscape){
   article,footer{margin-left:0;left:4vw}
+  article{width:38vw}
   nav{gap:14px}
   footer span{display:none}
   footer button:first-of-type{border:0;padding:0}
 }
 @media(orientation:portrait),(max-width:660px){
-  main{flex-direction:column;justify-content:space-between;padding:5svh 0 2svh;text-align:center;background:radial-gradient(ellipse 85% 54% at 50% 51%,#424951,#1d2631 55%,#0d1118)}
-  canvas{top:21%;height:60%;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+  main{display:grid;grid-template: auto minmax(0,1fr) auto auto / 100%;height:100svh;padding:5svh 0 2svh;text-align:center;background:radial-gradient(ellipse 85% 54% at 50% 51%,#424951,#1d2631 55%,#0d1118)}
+  canvas{grid-area:2 / 1 / 3 / 2;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
   article{display:contents}
   header{position:relative;padding:0 14px}
   h1{font-size:clamp(36px,min(12vw,6.5svh),85px);margin:5px 0 8px}
   small{font-size:10px}
-  p{min-height:0;font-size:clamp(12px,2vw,16px)}
-  nav{position:absolute;bottom:10svh;left:0;right:0;justify-content:center;gap:5vw;margin:0}
+  p{font-size:clamp(12px,2vw,16px)}
+  .study{margin-top:3px;font-size:clamp(11px,1.8vw,14px)}
+  nav{grid-row:3;justify-content:center;gap:5vw;margin:0 0 1.7svh}
   nav button{font-size:clamp(12px,2.2vw,17px)}
-  footer{position:relative;bottom:auto;left:auto;justify-content:center}
+  footer{position:static;grid-row:4;justify-content:center}
   footer button:first-of-type{border-left:1px solid #ffffff36;padding-left:16px}
   footer span{display:block}
 }
@@ -59,6 +62,7 @@ small a{pointer-events:auto;color:inherit;text-decoration:none}small a:hover{tex
       <small><a href="../../#interests" aria-label="Back to Jan Ackermann’s homepage">← Jan Ackermann</a></small>
       <h1>Étude <span>No. 1</span></h1>
       <p aria-live="polite">39 mm &nbsp;·&nbsp; Platinum &nbsp;·&nbsp; Hand-wound</p>
+      <span class="study">Designed for manufacture &nbsp;·&nbsp; CAD study</span>
     </header>
     <nav aria-label="Watch views">
       <button aria-pressed="true">Dial</button>

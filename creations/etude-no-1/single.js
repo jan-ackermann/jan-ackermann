@@ -23,9 +23,10 @@ export function singleLayout(cal){
   return {B,C,D,F,E,P,H,W,M,S,I,R,K}
 }
 
-// Re-clock the driven tooth gap with the same flank allowance as 03.
+// The JA-01 B fourth-to-escape trial uses centred phase. The other pairs
+// retain the original 03 flank allowance.
 export function drivenAngle(pair,from,to){
   const line=Math.atan2(to[1]-from[1],to[0]-from[0])
-  const allowance=pair.offset-pair.baseOffset
+  const allowance=pair.isCycloid?0:pair.offset-pair.baseOffset
   return line+Math.PI-(Math.PI-pair.a.n*line)/pair.b.n-allowance
 }

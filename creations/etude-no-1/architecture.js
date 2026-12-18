@@ -1,11 +1,12 @@
 import * as T from '../vendor/three.module.min.js'
+import {bore,trainBores,trainSupport,upperTrainSupport,palletBridge,balanceSupport} from './supports.js'
 import {drivenAngle} from './single.js'
 import {movementE} from './engine.js'
 import {finishesE} from './finishing.js'
 import {dialWorks,barrelSpring} from './works.js'
 
 // Caseback proposals viewed from the back. Units are mm and +Y is 12 o'clock.
-// These are industrial-design surfaces. No dimensions here supersede 03.
+// Study E uses the JA-01 B trial geometry with the existing decorative surfaces.
 export function architectures(st,collection=[0,1,2]) {
   const {root,scale,group,mesh,turn,ring,cut,wire,makeShape,metal,polish,steel,
     graphite,recess,brass,rose,brown,blue,ruby,black,mirror,charcoal,printing,arcText}=st
@@ -71,7 +72,7 @@ export function architectures(st,collection=[0,1,2]) {
       s.holes.push(hole)
     }
   }
-  function gear(parent,[x,y],z,n,r,arms,m=brass,h=.17,kind='train',profile=null){
+  function gear(parent,[x,y],z,n,r,arms,m=brass,h=.17,kind='train',profile=null,shaft=0){
     const g=group(parent,x,y,z),s=new T.Shape()
     const pitch=tau*r/n
     let tooth
@@ -79,7 +80,11 @@ export function architectures(st,collection=[0,1,2]) {
       // Reduce the engineering profile for display. Wheel centres and
       // counts come directly from Calibre 03. Do not bevel into the mesh.
       const v=profile.profile
-      tooth=v.filter((v,k)=>k%8===0||k===0||k===Math.floor(v.length/2)||k===profile.profile.length-1)
+      // Preserve the radial root relief and both corners of the narrow
+      // cycloidal tip while simplifying the flanks for the web.
+      tooth=v.filter(([radius],k)=>k%8===0||k===Math.floor(v.length/2)||k===v.length-1||
+        (profile.roller&&(k===1||Math.abs(radius-profile.tip)<1e-8||
+          (radius===profile.root&&v[k-1]?.[0]!==profile.root))))
     }else if(kind==='escape'){
       tooth=[[r*.71,-.205],[r*.91,-.083],[r,0],[r*.992,.042],[r*.94,.042],[r*.79,-.033],[r*.72,.01]]
     }else{
@@ -95,12 +100,13 @@ export function architectures(st,collection=[0,1,2]) {
     }
     s.closePath()
     const outer=kind==='escape'?r*.66:r-.66
+    if(shaft)bore(s,[0,0],shaft)
     if(arms)spokes(s,arms,outer,.188*r,.035*r)
     const edge=kind==='train'?gold:polish
-    const wheel=cut(g,s,-h/2,h,profile?0:.017,m,edge,1)
+    const wheel=cut(g,s,-h/2,h,profile||shaft?0:.017,m,edge,1)
     if(profile)wheel.material=m
     if(arms){
-      ring(g,m,0,0,.07,.188*r,.055*r,.06,.021,edge)
+      ring(g,m,0,0,.07,.188*r,shaft||.055*r,.06,.021,edge)
       ring(g,edge,0,0,h/2,outer+.057,outer+.014,.037,.012)
       g.userData.moving=true
     }
@@ -133,20 +139,23 @@ export function architectures(st,collection=[0,1,2]) {
 
   function oscillator(deck,upper,H,design){
     const [x,y]=H
-    const b=group(deck,x,y,3.255),r=cal.regulator.balanceD/2
+    const active=design===4
+    const b=group(deck,x,y,active?3.24:3.255),r=cal.regulator.balanceD/2
+    b.name='Balance'
     b.userData.moving=true
     // The larger smooth three-arm balance and a flat hairspring are shared
     // across the studies. The regulator on the cock is illustrative.
-    turn(b,0,0,0,[[r-.51,-.149],[r-.06,-.149],[r,-.09],[r,.106],[r-.064,.15],
-      [r-.445,.15,1],[r-.53,.075],[r-.51,-.149]],[gold,rim],192)
+    const bottom=active?-.16:-.149
+    turn(b,0,0,0,[[r-.51,bottom],[r-.06,bottom],[r,-.09],[r,.106],[r-.064,.15],
+      [r-.445,.15,1],[r-.53,.075],[r-.51,bottom]],[gold,rim],192)
     ring(b,satinGold,0,0,.12,r-.16,r-.21,.08,.015,gold)
     for(let i=0;i<3;i++){
       const arm=group(b);arm.rotation.z=i*tau/3
       cut(arm,[['M',.28,.52],['C',1.53,.15,5.53,.2,6.02,.27],['Q',6.46,.34,6.56,.74],
         ['L',6.56,-.74],['Q',6.37,-.3,6.02,-.27],['C',5.43,-.17,1.11,-.17,.28,-.52]],-.081,.145,.032,brass,gold)
     }
-    ring(b,satinGold,0,0,0,1,0,.24,.07,gold)
-    ring(b,blue,0,0,.12,.67,0,.16,.05,polish)
+    ring(b,satinGold,0,0,0,1,active?.14:0,.24,.07,gold)
+    ring(b,blue,0,0,.12,.67,active?.14:0,.16,.05,polish)
     const geo=new T.BufferGeometry(),N=790
     const pts=new T.BufferAttribute(new Float32Array((N+1)*6),3),ii=[]
     for(let i=0;i<N*2;i+=2)ii.push(i,i+1,i+3,i,i+3,i+2)
@@ -154,30 +163,26 @@ export function architectures(st,collection=[0,1,2]) {
     geo.setIndex(ii)
     const spring=mesh(deck,geo,new T.MeshBasicMaterial({color:0x5e82ae,side:T.DoubleSide}),x,y,3.66)
     spring.frustumCulled=false;spring.userData.moving=true
-    const active=design===4
-    const jewelTop=active?4.253:4.13
     if(active){
       spring.name='Balance spring'
-      // Staff, collet, roller and impulse pin. Position the pin on the
-      // line of centres at neutral, pointing towards the lever.
-      ring(deck,steel,x,y,2.69,.14,0,2.9,.022)
-      ring(b,heat,0,0,.38,.678,.14,.25,.025,polish)
-      ring(b,steel,0,0,-.665,1.36,.14,.142,.028,polish)
+      balanceSupport(st,deck,upper,H,gold,detail?.stone??ruby)
+      ring(b,heat,0,0,.35,.678,.14,.30,.025,polish)
+      ring(b,steel,0,0,2.605-b.position.z,1.49,.14,.21,.028,polish).name='Roller table'
       const beta=atan2(engine.a.P[1]-y,engine.a.P[0]-x)-.6
       ring(b,ruby,cal.regulator.jewelOrbit*cos(beta),cal.regulator.jewelOrbit*sin(beta),
-        -.466,cal.regulator.jewelRadius,0,.26,.014)
-      // Put the fixed end directly beneath the right arm.
+        2.7975-b.position.z,cal.regulator.jewelRadius,0,.175,.009).name='Impulse pin'
       ring(upper,steel,x+3.74,y,3.83,.16,0,.4,.02,polish)
       bolt(upper,x+3.74,y,4.24,.218,.15,heat)
-    }
-    // Shock spring and gold bezel around the endstone
-    ring(upper,polish,x,y,jewelTop,1.44,detail ? .8 : 0,.15,.06)
-    ring(upper,graphite,x,y,jewelTop+.075,1.282,detail ? .825 : 0,.10,.04,polish)
-    ring(upper,bearing,x,y,jewelTop+.147,1.151,.865,.105,.048,gold)
-    pivot(upper,x,y,active?(detail?4.262:4.225):4.21,active?.78:.91)
-    for(const sign of [-1,1]){
-      const setting=group(upper,x,y,active?4.442:4.48);setting.rotation.z=sign*PI/2
-      wire(setting,[[.71,.64,0],[.78,.23,0],[.59,0,0],[.78,-.23,0],[.71,-.64,0]],.044,gold)
+    }else{
+      const jewelTop=4.13
+      ring(upper,polish,x,y,jewelTop,1.44,detail ? .8 : 0,.15,.06)
+      ring(upper,graphite,x,y,jewelTop+.075,1.282,detail ? .825 : 0,.10,.04,polish)
+      ring(upper,bearing,x,y,jewelTop+.147,1.151,.865,.105,.048,gold)
+      pivot(upper,x,y,4.21,.91)
+      for(const sign of [-1,1]){
+        const setting=group(upper,x,y,4.48);setting.rotation.z=sign*PI/2
+        wire(setting,[[.71,.64,0],[.78,.23,0],[.59,0,0],[.78,-.23,0],[.71,-.64,0]],.044,gold)
+      }
     }
     return u=>{
       b.rotation.z=-u.balance+.6
@@ -201,11 +206,14 @@ export function architectures(st,collection=[0,1,2]) {
         ['C',-12.53,-6.91,-8.36,-6.54,-8.16,-3.64],['L',-7.71,-.81],
         ['Q',-7.19,1.05,-8.33,1.62],['L',-12.59,2.78],
         ['Q',-15.90,3.45,-16.31,.88],['L',-16.85,.88]])
-      plate(p,main,1.22,metal(0x8a8a8c,20),.036,.438)
+      const bevel=.036
+      trainSupport(st,p,main,axes,bevel)
+      plate(p,main,1.26,metal(0x8a8a8c,20),bevel,.56-2*bevel)
     }else ring(p,spots,0,0,.96,16.93,0,.52,.08,polish)
     ring(p,polish,0,0,1.26,16.75,16.58,.096,.022)
-    for(const [[x,y],r] of [[H,7.29],[E,3.38]]){
-      ring(p,shadow,x,y,1.215,r,0,.086,.034,polish)
+    for(const [[x,y],r,hole] of [[H,7.29,1.62],[E,3.38,.36]]){
+      if(design===4)ring(p,shadow,x,y,1.262,r,hole,.004,0)
+      else ring(p,shadow,x,y,1.215,r,0,.086,.034,polish)
       ring(p,steel,x,y,1.25,r-.05,r-.13,.06,.02,polish)
     }
     const positions=[B,C,D,F,E]
@@ -213,13 +221,16 @@ export function architectures(st,collection=[0,1,2]) {
       const pos=positions[i]
       const [x,y]=pos
       const same=design<2||design===4
-      const shape=(i<4&&same)||(design===3&&i===3)?cal.pairs[i].a:null
+      const profiled=(i<4&&same)||(design===3&&i===3)
+      const shape=design===4&&i===3?engine.fourth:profiled?cal.pairs[i].a:null
       const radii=design===3?[5.68,6.60*75/85,3.60,cal.pairs[3].a.r]:[5.68,5.31,4.7,4.02]
       const r=i===4?cal.regulator.escapeD/2:shape?.r??radii[i]
       const n=i===4?15:cal.pairs[i].a.n
       const z=[design===4?1.89:1.9,1.48,1.92,2.27,2.63][i]
-      const g=gear(p,pos,z,n,r,[0,5,5,5,4][i],i===4?steel:brass,i===0?.22:.16,
-        i===4?'escape':'train',shape)
+      const shaft=design===4?(i===3?.14:i===4?.09:0):0
+      const g=gear(p,pos,z,n,r,[0,5,5,5,4][i],i===4?steel:brass,
+        i===0?.22:design===4&&i===4?.14:.16,i===4?'escape':'train',shape,shaft)
+      if(shaft)g.name=i===3?'Fourth wheel':'Escape wheel'
       spin.push(g)
       if(!i&&design===4)coil=barrelSpring(st,g)
       else if(!i){
@@ -230,7 +241,10 @@ export function architectures(st,collection=[0,1,2]) {
         const q=cal.pairs[i-1],leaf=q.b
         const resized=design===3&&(i===2||i===3)
         const pinR=resized?radii[i-1]*leaf.n/q.a.n:leaf.r
-        const pinion=gear(g,[0,0],q.z+q.thickness/2-z,leaf.n,pinR,0,steel,q.thickness,'pin',resized?null:leaf)
+        const h=shaft?(i===3?.33:.35):q.thickness
+        const pinion=gear(g,[0,0],q.z+h/2-z,leaf.n,pinR,0,steel,h,'pin',resized?null:leaf,shaft)
+        // The 70/7 trial is checked at centred phase. Keep the pinion
+        // clocked to the wheel even as the escape tooth decoration rotates.
         pinion.rotation.z=design===4?drivenAngle(q,positions[i-1],pos):-q.offset
         if(design===4&&i===4)pinion.rotation.z-=angle+.73
         if(design===3&&i>=2){
@@ -238,27 +252,31 @@ export function architectures(st,collection=[0,1,2]) {
           pinion.rotation.z=line+PI-(PI-q.a.n*line)/leaf.n
         }
       }
+      if(shaft)continue
       ring(p,steel,x,y,2.3,i===0?.42:i===4?.11:.18,0,2.04,.044,polish)
       ring(p,bearing,x,y,3.04,i===4?.34:.48,0,.09,.022,polish)
     }
-    const fork=group(p,...P,2.74)
+    const fork=group(p,...P,design===4?2.76:2.74)
     if(design===4){
-      // Lever body clears the roller table axially. Two separate horns
-      // straddle the impulse jewel instead of a solid bar through it.
-      const profile=[['M',-.25,.22],['L',3.7,.14],['L',3.7,-.14],['L',-.25,-.22]]
-      cut(fork,profile,0,.073,.012,steel)
-      for(const d of [-1,1]){
-        const half=group(fork);half.scale.y=d
-        cut(half,[['M',3.42,.025],['L',3.60,.29],['L',4.11,.28],['L',4.02,.155],
-          ['L',3.7,.155],['L',3.7,.025]],0,.073,.009,steel)
-        cut(half,[['M',.29,0],['C',-.56,.31,-.55,1.67,-1.04,2.07],
-          ['L',-1.36,1.97],['Q',-.89,1.04,-.31,0]],0,.073,.02,steel)
-        const stone=group(half,-1.33,1.95,-.064);stone.rotation.z=.63
-        mesh(stone,new T.BoxGeometry(.52,.23,.24),ruby)
+      const {outline,bankX,bankY,stop}=engine.lever
+      const shape=makeShape(outline.map(([x,y],i)=>[i?'L':'M',x,y]))
+      bore(shape,[0,0],.09)
+      // No bevel here. Three's extrusion bevel grows into the pin slot.
+      cut(fork,shape,0,.10,0,steel,polish).name='Pallet fork'
+      fork.userData.moving=true
+      const banks=group(p,...P)
+      banks.rotation.z=angle
+      for(const sign of [-1,1]){
+        ring(banks,steel,bankX,sign*bankY,2.065,stop,0,1.61,.012,polish).name='Banking pin'
+        // The rubies mark the trial pallet reach, clear of the tooth sweep.
+        ring(fork,ruby,-.46,sign*1.52,-.115,.125,0,.23,.012).name='Pallet probe'
       }
-    }else cut(fork,[['M',-1.32,2.17],['Q',-.46,1.37,.18,.25],['L',3.9,.2],['L',3.9,-.2],
-      ['L',.18,-.25],['Q',-.46,-1.37,-1.32,-2.17],['Q',.4,0,-1.32,2.17]],0,.073,.033,steel)
-    pivot(p,...P,2.78,.43)
+      palletBridge(st,p,P)
+    }else{
+      cut(fork,[['M',-1.32,2.17],['Q',-.46,1.37,.18,.25],['L',3.9,.2],['L',3.9,-.2],
+        ['L',.18,-.25],['Q',-.46,-1.37,-1.32,-2.17],['Q',-.4,0,-1.32,2.17]],0,.073,.033,steel)
+      pivot(p,...P,2.78,.43)
+    }
     return u=>{
       for(let i=0;i<spin.length;i++)spin[i].rotation.z=-u.train[i]*tau+(i===4?angle+.73:0)
       fork.rotation.z=angle-u.fork
@@ -533,7 +551,7 @@ export function architectures(st,collection=[0,1,2]) {
     engraving(parent,0,14.45,z+.021,5.58,'18 000 A/h',ink,.65,.072)
   }
   function single(p,a){
-    const z=3.34,finish=detail?.stripe??metal(0xaaa39a,17)
+    const z=3.40,bevel=.102,finish=detail?.stripe??metal(0xaaa39a,17)
     const outline=archOutline(a.H[1])
     // The opening sweeps below the third-wheel bearing and ends above the
     // fourth. Keep the same jewel positions in all three versions.
@@ -557,11 +575,13 @@ export function architectures(st,collection=[0,1,2]) {
         if(T.ShapeUtils.isClockWise(pts))pts.reverse()
         shape.holes.push(new T.Path(pts))
       }
-      const body=plate(p,shape,z,finish,.102,.141)
+      trainBores(shape,a,'EF',bevel)
+      const body=plate(p,shape,z,finish,bevel,.35-2*bevel)
       body.visible=i===1
       return body
     })
-    for(const [x,y] of [[-15.49,3.43],[-7.79,13.09],[5.56,14.01],
+    upperTrainSupport(st,p,a)
+    for(const [x,y] of [[-15.39,3.43],[-7.79,13.09],[5.56,14.01],
                          [14.63,3.85],[13.29,-7.48],[-13.29,-7.48]]){
       foot(p,x,y,z,.565)
     }
@@ -604,8 +624,9 @@ export function architectures(st,collection=[0,1,2]) {
     // All settings follow the axes of the mounted wheels.
     pivot(p,...a.C,z,.94,true)
     pivot(p,...a.D,z,.95,true)
-    pivot(p,...a.F,z,1.025,true)
-    pivot(p,...a.E,z,.79,false)
+    const cap=a.S?z+.017:z
+    pivot(p,...a.F,cap,1.025,true)
+    pivot(p,...a.E,cap,.79,false)
     const mark=group(p)
     const inverseMark=group(p)
     for(const [parent,ink] of [[mark,detail?'#242830':'#372b21'],[inverseMark,'#f4d7a3']]){
@@ -618,11 +639,14 @@ export function architectures(st,collection=[0,1,2]) {
     for(const sign of [-1,1]){
       const side=group(p,0,cy)
       side.scale.x=sign
+      // Clear the centre setting after the polished bridge bevel is added.
+      const endAngle=atan2(1.15,.94)*180/PI
       const contour=makeShape([
-        ['M',.65,1.19],['C',2.83,.33,6.05,.24,9.53,.55],
+        a.S?['M',.94,1.15]:['M',.65,1.19],['C',2.83,.33,6.05,.24,9.53,.55],
         ['C',10.75,.73,11.74,.36,11.84,-.65],
         ['C',12.02,-2.08,10.77,-2.84,9.52,-2.31],
-        ['C',7.06,-1.31,3.60,-.47,.60,-1.19]
+        ['C',7.06,-1.31,3.60,-.47,...(a.S?[.94,-1.15]:[.60,-1.19])],
+        ...(a.S?arc(hypot(.94,1.15),-endAngle,endAngle,36).slice(1,-1):[])
       ])
       const spec=a.S?engine.spec:null
       const height=spec?.bridgeTop??4.052

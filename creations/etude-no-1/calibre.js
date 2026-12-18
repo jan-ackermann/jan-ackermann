@@ -185,7 +185,7 @@ const Calibre = (() => {
       hands:[-hour+(608+37/60)/720,-cannon+(8+37/60)/60,-train[3]+37/60],
       remaining:s.wind-ticks}
   }
-  return {gear,regulator,liftTime,action,contactPath,pressure,contacts,lash,angle,dist,shafts,B,C,T,F,E,H,P,M,W,pairs,volumes,bridges,
+  return {gear,cycloid,regulator,liftTime,action,contactPath,pressure,contacts,lash,angle,dist,shafts,B,C,T,F,E,H,P,M,W,pairs,volumes,bridges,
     plate,diameter,height,stack,total,bps,teeth,perEscape,perBarrel,full,periods,
     multiplier,create,advance,step,wind,setHands,snapshot}
 })()

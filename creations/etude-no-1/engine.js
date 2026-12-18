@@ -1,16 +1,22 @@
+import {leverTrial} from './escapement.js'
 import {singleLayout,drivenAngle} from './single.js'
 
 // Mechanical state for Étude E. Axial dimensions in mm. Positive turns
 // rotate counterclockwise as seen through the back (clockwise on the dial).
 export function movementE(cal){
-  const {PI,sqrt,sin,cos,exp,atan2,min,max}=Math,tau=2*PI
+  const {PI,sqrt,sin,exp,min,max}=Math,tau=2*PI
   const a=singleLayout(cal),rg=cal.regulator
+  const lever=leverTrial(rg)
+  // Relieve the custom 70-tooth wheel by 6 µm per flank at pitch. Keep
+  // the reference pinion and the original 03 pair intact.
+  const w=cal.pairs[3].a
+  const fourth=cal.cycloid(w.n,w.m,w.tip,w.root,w.roller,2*w.r*w.halfPitch-.012)
   const spec={
     // Model assumptions, NOT measurements of a donor.
     inertia:1e-9,quality:230,efficiency:.245,torque:.003,torqueSlope:.16,
     stemZ:.965,stemRadius:.145,travel:.86,windTeeth:8,setTeeth:9,
     bridgeTop:4.24,bridgeLand:.15,bevel:.08,
-    studAngle:0,secondsZ:.24,transferZ:1.405,clutchZ:.47
+    studAngle:0,secondsZ:.35,transferZ:1.405,clutchZ:.47
   }
   // Fixed arbor pairs. Phase the free idler and the output against the
   // SAME 64-tooth wheel, including the angle between both lines of centres.
@@ -22,8 +28,8 @@ export function movementE(cal){
     return q
   }
   const seconds=plain(44,.12),idler=plain(64,.12)
-  const fs=meshPair('F','I',seconds,idler,-1,.16,.16)
-  const is=meshPair('I','S',idler,seconds,1,.16,.16)
+  const fs=meshPair('F','I',seconds,idler,-1,spec.secondsZ-.08,.16)
+  const is=meshPair('I','S',idler,seconds,1,spec.secondsZ-.08,.16)
   const crown=plain(40,.11),rw=meshPair('R','W',crown,crown,-1,1.33,.15)
   const setting=plain(30,.11,.15,.05)
   const km=meshPair('K','M',setting,cal.pairs[4].b,1,.39,.16)
@@ -35,7 +41,7 @@ export function movementE(cal){
   spec.setX=a.K[0]-km.a.r
   const half=1/cal.bps,omega=tau*rg.hz,gamma=omega/(2*spec.quality)
   const survival=exp(-2*gamma*half)
-  const lift=rg.lift/2
+  const lift=lever.limit
   // Exact free flight of a linearly damped torsion oscillator between
   // neutral crossings. Kinetic energy at each crossing is the state.
   // Escapement work is lumped at neutral. A bank can release only once
@@ -106,8 +112,8 @@ export function movementE(cal){
   }
   function snapshot(s){
     const balance=angleAt(s,s.phase)
-    const phi=min(lift,max(-lift,balance))
-    const fork=atan2(-rg.jewelOrbit*sin(phi),rg.leverBalance-rg.jewelOrbit*cos(phi))
+    const direction=s.phase<peakTime?s.direction:-s.direction
+    const fork=s.energy?lever.angle(balance,direction):0
     const drum=s.steps/cal.perBarrel,arbor=s.wound/cal.perBarrel
     const train=cal.multiplier.map(v=>v*drum)
     const intermediate=fs.drive(-train[3]),output=is.drive(intermediate)
@@ -124,5 +130,5 @@ export function movementE(cal){
       cannon,minute,hour,setWheel,hands,pulled:s.mode==='set',stem:s.stem,
       secondsLeft:remaining(s)/cal.bps,amplitude:Math.abs(angleAt(s,peakTime)),steps:s.steps}
   }
-  return {a,spec,fs,is,rw,km,cm,mh,wb,windRatio,setRatio,create,advance,snapshot,pull,turn,remaining,half,energy,restart}
+  return {a,spec,lever,fourth,fs,is,rw,km,cm,mh,wb,windRatio,setRatio,create,advance,snapshot,pull,turn,remaining,half,energy,restart}
 }

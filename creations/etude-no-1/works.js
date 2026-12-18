@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
+import {secondsSupport} from './supports.js'
 import {buildDialE} from './face.js'
 
 // Dial side, built in the same right-handed, millimetre frame as the train.
@@ -10,25 +11,20 @@ export function dialWorks(st,rotor,engine,tools){
   const tau=2*Math.PI
   const lower=group(rotor),cover=group(lower)
   const frost=metal(0xb7b1a4,18),dusk=metal(0x5b6370,18)
-  function wheel(name,axis,profile,z,h,arms,mat){
-    const w=gear(lower,axis,z,profile.n,profile.r,arms,mat,h,'train',profile)
+  function wheel(name,axis,profile,z,h,arms,mat,bore=0){
+    const w=gear(lower,axis,z,profile.n,profile.r,arms,mat,h,'train',profile,bore)
     w.name=name
     // Mirror the decoration onto the side that is seen from the front.
     if(arms){
       ring(w,polish,0,0,-h/2,profile.r-.584,profile.r-.647,.028,.009)
-      ring(w,mat,0,0,-h/2,.191*profile.r,0,.032,.01,polish)
+      ring(w,mat,0,0,-h/2,.191*profile.r,bore,.032,.01,polish)
     }
     return w
   }
-  // Recessed wheel seats and contrasting polished rims stay fixed as
-  // the wheels turn. The idler is free of the pinions to either side.
-  for(const [axis,r] of [[a.F,2.92],[a.I,4.12],[a.S,2.92]]){
-    ring(lower,dusk,...axis,.679,r,0,.044,.012,polish)
-    ring(lower,polish,...axis,.648,r-.046,r-.087,.018,.006)
-  }
-  const pickup=wheel('Fourth extension',a.F,fs.a,spec.secondsZ,.16,5,brass)
-  const idler=wheel('Seconds idler',a.I,fs.b,spec.secondsZ,.16,6,steel)
-  const seconds=wheel('Seconds wheel',a.S,is.b,spec.secondsZ,.16,5,brass)
+  secondsSupport(st,lower,a,heat)
+  const pickup=wheel('Fourth extension',a.F,fs.a,spec.secondsZ,.16,5,brass,.09)
+  const idler=wheel('Seconds idler',a.I,fs.b,spec.secondsZ,.16,6,steel,.09)
+  const seconds=wheel('Seconds wheel',a.S,is.b,spec.secondsZ,.16,5,brass,.15)
   const cannon=wheel('Cannon pinion',a.C,cm.a,.47,.16,0,steel)
   const minute=wheel('Minute wheel',a.M,cm.b,.47,.16,5,brass)
   const pinion=wheel('Minute pinion',a.M,mh.a,.18,.16,0,steel)
@@ -37,14 +33,13 @@ export function dialWorks(st,rotor,engine,tools){
   const input=wheel('Face wheel',a.R,rw.a,spec.transferZ,.15,0,steel)
   const transfer=wheel('Winding transfer',a.W,rw.b,spec.transferZ,.15,5,brass)
   for(const [id,r,start,end] of [
-    ['S',.155,-.745,.78],['I',.16,.04,.79],['F',.17,.04,1.34],
     ['K',.16,.08,.80],['M',.17,.04,.77],['W',.19,1.33,3.63],['R',.17,1.26,1.63],
     ['C',.23,-1.48,1.32]
   ])ring(lower,steel,...a[id],(start+end)/2,r,0,end-start,.015,polish)
   ring(lower,steel,0,0,-.27,.342,.255,1.39,.018,polish)
   ring(lower,brass,0,0,-.33,.49,.369,1.01,.019,polish)
-  for(const id of ['F','I','S','K','M','R','W']){
-    const w={F:pickup,I:idler,S:seconds,K:setting,M:pinion,R:input,W:transfer}[id]
+  for(const id of ['K','M','R','W']){
+    const w={K:setting,M:pinion,R:input,W:transfer}[id]
     const r=id==='M'?.41:.53
     ring(w,polish,0,0,-.107,r,.245,.064,.018)
     ring(w,heat,0,0,-.115,.274,0,.054,.019,polish)

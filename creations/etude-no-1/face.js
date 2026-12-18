@@ -1,3 +1,6 @@
+import * as T from '../vendor/three.module.min.js'
+import {bore} from './supports.js'
+
 // Outlines for the dial inscription, with a common cap height of 100.
 // Keep the hairlines, flared serifs and letter spacing independent of the
 // fonts installed on the machine displaying the watch.
@@ -35,16 +38,25 @@ export function buildDialE(st,rotor,engine){
   dial.rotation.y=PI
   const navy=metal(0x132e54),silver=metal(0xeeeae0,10),ink='#172335'
   const sy=engine.a.S[1]
-  ring(dial,silver,0,0,.2,17.81,0,.40,.032,polish)
+  const blank=new T.Shape()
+  blank.absarc(0,0,17.81,0,tau)
+  bore(blank,[0,0],.60)
+  bore(blank,[0,sy],.23)
+  cut(dial,blank,0,.40,0,silver,polish).name='Dial blank'
   ring(dial,polish,0,0,.405,11.19,11.05,.02,.005)
-  ring(dial,metal(0xe9e6de,7),0,0,.411,17.35,15.71,.025,.01)
+  ring(dial,metal(0xe9e6de,7),0,0,.411,17.35,15.46,.025,.01)
   ring(dial,polish,0,sy,.428,4.90,4.74,.096,.026)
-  ring(dial,metal(0xe4e0d7,7),0,sy,.438,4.75,0,.042,.01)
-  // Stepped platinum bezel. Relieve the hand stack up to the front glass.
-  turn(dial,0,0,0,[[17.19,.26],[19.21,.26],[19.21,.93],[18.89,1.19],
-    [18.81,1.22,1],[18.81,1.67],[18.30,2.13],[17.43,2.13,1],
-    [17.18,1.86],[17.18,.26,2]],[polish,steel,graphite],256)
-  turn(dial,0,0,0,[[0,1.75],[17.2,1.75],[17.2,2.59],[16.9,2.80],[0,2.80]],crystal,256)
+  ring(dial,metal(0xe4e0d7,7),0,sy,.438,4.75,.23,.042,.01)
+  // JA-01 B, in dial-facing coordinates. The locator enters the case
+  // groove, the dial sits under the shoulder and the crystal has its own seat.
+  turn(dial,0,0,0,[[17.94,.26],[18.10,.26],[18.10,.12],[18.60,.12],[18.60,.26],
+    [19.21,.26],[19.21,.93],[18.89,1.19],[18.81,1.22,1],[18.81,1.67],
+    [18.30,2.13],[17.43,2.13,1],[17.32,2.02],[17.32,1.68,2],[16.97,1.68,2],
+    [16.97,1.49],[17.18,1.28],[17.18,.48,2],[17.94,.48],[17.94,.26]],
+    [polish,steel,graphite],256).name='Stepped bezel'
+  ring(dial,graphite,0,0,.44,17.70,17.38,.08,.005)
+  turn(dial,0,0,0,[[0,1.75],[17.2,1.75],[17.2,2.59],[16.9,2.80],[0,2.80]],
+    crystal,256).name='Front crystal'
 
 function circle(c,r,width){
   c.lineWidth=width
@@ -66,12 +78,13 @@ function track(c,r,length,width,rail=false){
   printing(dial,0,0,.446,35,35,c=>{
     c.scale(6.24,6.24)
     c.fillStyle=c.strokeStyle=ink
-    track(c,2.671,.136,.013,true)
+    // Keep the full minute rail visible under the narrower crystal lip.
+    track(c,2.631,.136,.013,true)
     c.font='italic .503px Georgia'
     for(let j=0;j<12;j++){
       const a=tau*j/12
       if(j!==6)c.fillText(String(j||12),2.184*sin(a),-2.184*cos(a)+.012)
-      c.beginPath();c.arc(2.598*sin(a),-2.598*cos(a),.036,0,tau);c.fill()
+      c.beginPath();c.arc(2.558*sin(a),-2.558*cos(a),.036,0,tau);c.fill()
     }
   },3072)
 function scriptName(c){
