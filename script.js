@@ -52,6 +52,15 @@ window.addEventListener('DOMContentLoaded', () => {
     document.getElementById("current-year").textContent = new Date().getFullYear();
     collapseOlderNews();
     setupPaperFilters();
+
+    const interests = document.querySelector('.interests-section');
+    if (interests) {
+        function revealInterests() {
+            if (location.hash === '#interests') interests.open = true;
+        }
+        revealInterests();
+        window.addEventListener('hashchange', revealInterests);
+    }
 });
 
 function setupPaperFilters() {

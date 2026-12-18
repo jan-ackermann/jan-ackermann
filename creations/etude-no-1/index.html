@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Étude No. 1 · Jan Ackermann</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ice:#b0d1e9;--dim:#a8b3c0}
+body{margin:0;background:#0d1118;color:#f6f4ef;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{min-height:100svh;display:flex;align-items:center;position:relative;isolation:isolate;background:radial-gradient(ellipse 54% 83% at 67% 47%,#424951,#1d2631 56%,#10151e 85%,#0d1118)}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none;mask-image:linear-gradient(90deg,transparent 31%,#000 42%)}
+canvas:active{cursor:grabbing}
+article{position:relative;pointer-events:none;margin-left:5.7vw;width:32vw}
+small{font-size:clamp(10px,.83vw,14px);letter-spacing:.31em;text-transform:uppercase;font-weight:500;color:var(--ice)}
+h1{font:italic normal clamp(44px,6.35vw,122px)/1.1 Georgia,serif;margin:14px 0 18px;letter-spacing:-.065em;white-space:nowrap}
+h1 span{font-style:normal;letter-spacing:-.052em;margin-left:.055em}
+p{margin:0;color:#ccd0d5;font-size:clamp(13px,1.1vw,18px);letter-spacing:.018em;text-wrap:balance;min-height:3em}
+nav,footer{display:flex;align-items:center;gap:clamp(16px,1.7vw,34px)}
+nav{margin-top:clamp(10px,3.2vh,48px)}
+button{pointer-events:auto;color:var(--dim);font:inherit;font-size:clamp(12px,1vw,16px);cursor:pointer;background:none;padding:10px 0;border:0;border-bottom:1px solid transparent}
+button:hover,button[aria-pressed=true]{color:#fff}
+button[aria-pressed=true]{border-color:var(--ice)}
+button:focus-visible{outline:1px solid var(--ice);outline-offset:4px}
+footer{position:absolute;left:5.7vw;bottom:4vh;color:var(--dim);font-size:12px}
+footer button{font-size:12px}
+footer button:first-of-type{border-left:1px solid #ffffff36;padding:0 0 0 1.7vw}
+@media(max-width:970px) and (orientation:landscape){
+  article,footer{margin-left:0;left:4vw}
+  nav{gap:14px}
+  footer span{display:none}
+  footer button:first-of-type{border:0;padding:0}
+}
+@media(orientation:portrait),(max-width:660px){
+  main{flex-direction:column;justify-content:space-between;padding:5svh 0 2svh;text-align:center;background:radial-gradient(ellipse 85% 54% at 50% 51%,#424951,#1d2631 55%,#0d1118)}
+  canvas{top:21%;height:60%;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+  article{display:contents}
+  header{position:relative;padding:0 14px}
+  h1{font-size:clamp(36px,min(12vw,6.5svh),85px);margin:5px 0 8px}
+  small{font-size:10px}
+  p{min-height:0;font-size:clamp(12px,2vw,16px)}
+  nav{position:absolute;bottom:10svh;left:0;right:0;justify-content:center;gap:5vw;margin:0}
+  nav button{font-size:clamp(12px,2.2vw,17px)}
+  footer{position:relative;bottom:auto;left:auto;justify-content:center}
+  footer button:first-of-type{border-left:1px solid #ffffff36;padding-left:16px}
+  footer span{display:block}
+}
+@media(max-height:530px){main{min-height:400px}footer{bottom:1vh}h1{margin-block:5px}}
+small a{pointer-events:auto;color:inherit;text-decoration:none}small a:hover{text-decoration:underline;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+  <canvas aria-label="Étude No. 1 in platinum. Drag to rotate and scroll to zoom."></canvas>
+  <article>
+    <header>
+      <small><a href="../../#interests" aria-label="Back to Jan Ackermann’s homepage">← Jan Ackermann</a></small>
+      <h1>Étude <span>No. 1</span></h1>
+      <p aria-live="polite">39 mm &nbsp;·&nbsp; Platinum &nbsp;·&nbsp; Hand-wound</p>
+    </header>
+    <nav aria-label="Watch views">
+      <button aria-pressed="true">Dial</button>
+      <button aria-pressed="false">Profile</button>
+      <button aria-pressed="false">Sapphires</button>
+      <button aria-pressed="false">Movement</button>
+    </nav>
+  </article>
+  <footer><span>Drag to rotate</span><button id="reset">Reset view</button><button id="play">Pause</button></footer>
+</main>
+<script src="calibre.js"></script>
+<script type="module" src="watch.js"></script>
+</body>
+</html>

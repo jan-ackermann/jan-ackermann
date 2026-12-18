@@ -104,6 +104,15 @@ h2 {
 .bio { margin: 12px 0 0; }
 .emphasis, b { font-weight: 600; color: var(--ink); }
 .interests-section summary, .news-archive summary { font-size: .9rem; font-weight: 600; }
+.interests-section a.creation { color: inherit; text-underline-offset: .2em; }
+.creation.watch { cursor: url("creations/etude-no-1/cursor.svg") 1 1, pointer; }
+.interests-section a.creation:is(:hover, :focus-visible) {
+    color: var(--link);
+    text-decoration: underline;
+}
+@media (hover: none), (pointer: coarse) {
+    .interests-section a.creation { text-decoration: underline dotted var(--muted); }
+}
 
 /* News */
 .news-item { display: grid; grid-template-columns: 96px 1fr; margin-bottom: 9px; font-size: .95rem; }
