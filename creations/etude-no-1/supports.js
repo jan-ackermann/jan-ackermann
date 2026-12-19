@@ -52,12 +52,12 @@ function jewels(st,parent,a,keys,lo,hi){
 export function upperTrainSupport(st,parent,a){
   jewels(st,parent,a,'EF',3.05,3.40)
 }
-export function trainSupport(st,parent,main,a,bevel){
+export function trainSupport(st,parent,wheels,regulator,main,a,bevel){
   trainBores(main,a,'PEFI',bevel)
   jewels(st,parent,a,'PEFI',.70,1.26)
-  stepped(st,parent,a.F,'Fourth arbor',.09,.14,.225,1.27,3.04,3.38)
-  stepped(st,parent,a.E,'Escape arbor',.055,.09,.82,1.27,3.04,3.38)
-  stepped(st,parent,a.P,'Pallet arbor',.055,.09,.81,1.27,2.88,2.99)
+  stepped(st,wheels,a.F,'Fourth arbor',.09,.14,.225,1.27,3.04,3.38)
+  stepped(st,regulator,a.E,'Escape arbor',.055,.09,.82,1.27,3.04,3.38)
+  stepped(st,regulator,a.P,'Pallet arbor',.055,.09,.81,1.27,2.88,2.99)
   // The offset seconds pivot sits underneath this continuous plate web.
   bore(main,a.H,1.62+bevel)
   st.ring(parent,st.brass,...a.H,.785,1.62,0,.17,0).name='Bearing web'
@@ -78,9 +78,9 @@ export function palletBridge(st,parent,P){
   }
 }
 
-export function balanceSupport(st,deck,upper,H,gold,stone){
+export function balanceSupport(st,regulator,deck,upper,H,gold,stone){
   const {ring,turn,steel,polish,graphite,wire}=st
-  stepped(st,deck,H,'Balance staff',.06,.14,1.26,1.82,3.85,4.28)
+  stepped(st,regulator,H,'Balance staff',.06,.14,1.26,1.82,3.85,4.28)
   // Separate the hole jewels from the closed endstones. Each pivot has
   // 0.015 of end room. The rear setting leaves 0.190 beneath the sapphire.
   ring(deck,steel,...H,1.3525,1.40,.78,.835,.012)

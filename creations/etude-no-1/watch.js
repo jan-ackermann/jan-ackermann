@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
+import {inspection} from './inspection.js'
 import {studio} from './studio.js'
 import {architectures} from './architecture.js'
 
@@ -8,6 +9,7 @@ const st=studio(canvas,{refined:true})
 const {root,scene,renderer,inverse}=st
 const [watch]=architectures(st,[4])
 const {engine,settings}=watch
+const assembly=inspection(st,watch)
 const state=engine.create()
 settings.windows(0)
 settings.finish(0)
@@ -32,30 +34,68 @@ const origin=new T.Vector3(),signature=new T.Vector3(0,-19.43*st.scale,st.datum+
 const target=new T.Vector3(),projected=new T.Vector3()
 const spin=new T.Quaternion(),tilt=new T.Quaternion()
 const rotation=angle=>new T.Quaternion().setFromEuler(new T.Euler(...angle))
-let view=0,zoom=1,transition=null,drag=null,scaleFactor=1
+const explode=document.querySelector('#explode'),picker=document.querySelector('#layer')
+const all=document.querySelector('#all')
+assembly.layers.forEach((layer,i)=>picker.add(new Option(layer.title,String(i))))
+let opened=false,focus=null,spread=0
+let view=0,zoom=1,transition=null,scaleFactor=1
 let running=!reduced.matches,last=performance.now()
 function framing(index){
   const mobile=compact.matches,aspect=canvas.clientHeight/canvas.clientWidth
+  if(focus)return Math.min(mobile?.82:.49,aspect*(mobile?.76:.81))*39/focus.size
+  if(opened)return Math.min(mobile?.55:.30,aspect*(mobile?.34:.375))
   if(index===1)return Math.min(mobile?.78:.49,aspect*1.15)
   if(index===2)return Math.min(mobile?1.49:.89,aspect*1.32)
   return Math.min(mobile?.85:.52,aspect*.79)
 }
-function choose(index,animate=true){
+function choose(index,{open=false,layer=null,animate=true}={}){
   const before=scaleFactor*zoom
+  // A direct cut between isolated parts keeps them centred even when
+  // switching from the back of the movement to the dial side.
+  if(focus&&layer)animate=false
   view=index
-  const pose=views[index]
-  const angle=rotation(pose.angle),point=index===2?signature:origin
+  opened=open
+  focus=layer
+  explode.setAttribute('aria-expanded',String(open))
+  explode.querySelector('span').textContent=open?'Assemble':'Explode'
+  document.querySelector('#specs').hidden=open
+  document.querySelector('#inspection').hidden=!open
+  document.querySelector('#hint').hidden=!!layer
+  all.hidden=!layer
+  picker.value=layer?String(assembly.layers.indexOf(layer)):''
+  document.querySelector('#specs p').textContent=views[index].caption
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===(open?3:view)))
+
+  const angle=rotation(layer?views[layer.front?0:3].angle:
+    open?[-1.29,.12,-.27,'ZXY']:views[index].angle)
+  const point=layer?layer.centre:!open&&index===2?signature:origin
+  zoom=1
   transition=null
   if(animate&&!reduced.matches){
+    const duration=Number(open)!==spread?900:open?560:680
     transition={start:performance.now(),from:root.quaternion.clone(),to:angle,
-      previous:target.clone(),point,before}
-    scaleFactor=before;zoom=1
+      previous:target.clone(),point,before,spread,duration}
+    scaleFactor=before
   }else{
-    root.quaternion.copy(angle);target.copy(point);zoom=1;scaleFactor=framing(view)
+    root.quaternion.copy(angle);target.copy(point);scaleFactor=framing(view)
+    spread=Number(open)
   }
-  document.querySelector('p').textContent=pose.caption
-  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===view))
   draw()
+}
+function inspect(layer=null){
+  choose(view,{open:true,layer})
+}
+function cycle(step){
+  if(!opened)return choose((view+step+views.length)%views.length)
+  const n=assembly.layers.length
+  const i=focus?assembly.layers.indexOf(focus):step>0?-1:0
+  inspect(assembly.layers[(i+step+n)%n])
+}
+function reset(){
+  choose(view,{open:opened,layer:focus})
+}
+function settle(){
+  if(transition)choose(view,{open:opened,layer:focus,animate:false})
 }
 function draw(){
   const dpi=Math.min(devicePixelRatio||1,2)
@@ -68,9 +108,10 @@ function draw(){
   const x=projected.x-(mobile?0:.34)*w*unit,y=projected.y
   Object.assign(camera,{left:x-w*unit,right:x+w*unit,top:y+h*unit,bottom:y-h*unit})
   camera.updateProjectionMatrix()
+  assembly.pose(spread,focus)
   root.updateMatrixWorld(true)
   inverse.copy(root.matrixWorld).invert()
-  st.closed.value=root.matrixWorld.elements[10]>0?1:0
+  st.closed.value=root.matrixWorld.elements[10]>0?Math.max(0,1-5*spread):0
   watch.pose(engine.snapshot(state))
   renderer.render(scene,camera)
 }
@@ -79,52 +120,88 @@ function frame(now){
   last=now
   if(running&&!document.hidden)engine.advance(state,dt)
   if(transition){
-    const m=transition,t=T.MathUtils.clamp((now-m.start)/680,0,1),u=t*t*(3-2*t)
+    const m=transition,t=T.MathUtils.clamp((now-m.start)/m.duration,0,1),u=t*t*(3-2*t)
     root.quaternion.slerpQuaternions(m.from,m.to,u)
     target.lerpVectors(m.previous,m.point,u)
-    scaleFactor=T.MathUtils.lerp(m.before,framing(view),u)
+    // Interpolate the camera's field width so off-centre layers stay in frame.
+    scaleFactor=1/T.MathUtils.lerp(1/m.before,1/framing(view),u)
+    spread=T.MathUtils.lerp(m.spread,Number(opened),u)
     if(t===1)transition=null
     draw()
   }else if(running&&!document.hidden)draw()
   requestAnimationFrame(frame)
 }
 buttons.forEach((button,i)=>button.onclick=()=>choose(i))
-document.querySelector('#reset').onclick=()=>choose(view)
+document.querySelector('#reset').onclick=reset
+explode.onclick=()=>choose(view,{open:!opened})
+picker.onchange=()=>inspect(assembly.layers[picker.value])
+document.querySelector('#prev').onclick=()=>cycle(-1)
+document.querySelector('#next').onclick=()=>cycle(1)
+all.onclick=()=>inspect()
 const play=document.querySelector('#play')
 function playback(){
   play.textContent=running?'Pause':'Play'
 }
 play.onclick=()=>{running=!running;last=performance.now();playback()}
+const pointers=new Map()
+let tap=null
+function pinchDistance(){
+  const [a,b]=pointers.values()
+  return Math.hypot(a.x-b.x,a.y-b.y)
+}
 canvas.onpointerdown=e=>{
-  transition=null
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY}
+  settle()
+  const point=new T.Vector2(e.clientX,e.clientY)
+  tap=opened&&!focus&&!pointers.size?point.clone():null
+  pointers.set(e.pointerId,point)
   canvas.setPointerCapture(e.pointerId)
 }
 canvas.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return
-  spin.setFromAxisAngle(T.Object3D.DEFAULT_UP,(e.clientX-drag.x)*.006)
-  tilt.setFromEuler(new T.Euler((e.clientY-drag.y)*.006,0,0))
+  const point=pointers.get(e.pointerId)
+  if(!point)return
+  const previous=pointers.size===2?pinchDistance():0
+  const dx=e.clientX-point.x,dy=e.clientY-point.y
+  point.set(e.clientX,e.clientY)
+  if(tap&&tap.distanceTo(point)<=5)return
+  tap=null
+  if(pointers.size>1){
+    if(previous>0)magnify(pinchDistance()/previous)
+    return
+  }
+  spin.setFromAxisAngle(T.Object3D.DEFAULT_UP,dx*.006)
+  tilt.setFromEuler(new T.Euler(dy*.006,0,0))
   root.quaternion.premultiply(spin).premultiply(tilt).normalize()
-  drag.x=e.clientX;drag.y=e.clientY
   draw()
 }
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=()=>drag=null
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(!pointers.delete(e.pointerId))return
+  const pick=tap&&e.type==='pointerup'&&opened&&!focus
+  tap=null
+  if(!pick)return
+  const r=canvas.getBoundingClientRect()
+  const layer=assembly.pick(camera,2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height)
+  if(layer)inspect(layer)
+}
 function magnify(f){
-  transition=null
+  settle()
   zoom=T.MathUtils.clamp(zoom*f,.57,3.4)
   draw()
 }
 canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-.0013*e.deltaY))}
-canvas.ondblclick=()=>choose(view)
+canvas.ondblclick=reset
 window.onkeydown=e=>{
-  if(e.key==='ArrowRight')choose((view+1)%views.length)
-  if(e.key==='ArrowLeft')choose((view+views.length-1)%views.length)
+  if(e.altKey||e.metaKey||e.ctrlKey)return
+  if(e.key==='Escape')return focus?inspect():choose(view)
+  if(e.target===picker)return
+  if(e.key==='ArrowRight')cycle(1)
+  if(e.key==='ArrowLeft')cycle(-1)
   if(e.key==='+'||e.key==='=')magnify(1.2)
   if(e.key==='-')magnify(1/1.2)
-  if(e.key==='Escape')choose(view)
 }
 window.onresize=()=>{scaleFactor=framing(view);draw()}
 document.addEventListener('visibilitychange',()=>{last=performance.now()})
 playback()
-choose(Math.max(0,buttons.findIndex(b=>b.textContent.toLowerCase()===location.hash.slice(1))),false)
+const initial=location.hash.slice(1)
+choose(initial==='exploded'?3:Math.max(0,buttons.findIndex(b=>b.textContent.toLowerCase()===initial)),
+  {open:initial==='exploded',animate:false})
 requestAnimationFrame(frame)

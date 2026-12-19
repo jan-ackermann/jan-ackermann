@@ -4,6 +4,7 @@ import * as T from '../creations/vendor/three.module.min.js'
 import cal from '../creations/etude-no-1/calibre.js'
 import {studio} from '../creations/etude-no-1/studio.js'
 import {architectures} from '../creations/etude-no-1/architecture.js'
+import {inspection} from '../creations/etude-no-1/inspection.js'
 
 globalThis.Calibre=cal
 const st=studio(null,{refined:true})
@@ -21,6 +22,44 @@ const rear=mm(bounds(st.profile.sapphire).min.z)
 near(bounds(st.profile.band).getSize(new T.Vector3()).x/st.scale,39)
 near(mm(bounds(st.profile.rim).max.z)-mm(bounds(part('Front crystal')).min.z),8.75)
 near(rear-mm(bounds(watch.upper).max.z),.19)
+
+// The exploded view translates complete assemblies, preserving the train's phase.
+st.blank.visible=false
+const assembly=inspection(st,watch)
+const {layers}=assembly
+assert.equal(new Set(layers.map(l=>l.part)).size,8)
+const homes=layers.map(l=>l.part.position.clone())
+const expected=[[],['Upper balance setting'],['Balance','Balance staff','Pallet fork','Escape wheel'],
+  ['Mainspring','Fourth wheel','Fourth arbor'],['Bearing web','Lower endstone','Mainplate inscription'],
+  ['Seconds wheel','Setting wheel'],['Reeds'],['Small seconds hand']]
+const camera=new T.OrthographicCamera(-4,4,4,-4,.1,50)
+camera.position.z=25
+camera.updateMatrixWorld()
+const running=engine.create()
+assembly.pose(1)
+engine.advance(running,.123)
+watch.pose(engine.snapshot(running))
+st.root.updateMatrixWorld(true)
+let previous=Infinity
+for(const [i,{title,part}] of layers.entries()){
+  for(const name of expected[i])assert(part.getObjectByName(name),title+' missing '+name)
+  const box=new T.Box3()
+  part.traverseVisible(o=>{if(o.isMesh)box.expandByObject(o,true)})
+  assert(!box.isEmpty()&&box.max.z<previous,title+' must be clear of the layer above')
+  previous=box.min.z
+}
+for(const layer of layers){
+  assembly.pose(1,layer)
+  assert.deepEqual(layers.filter(l=>l.part.visible),[layer])
+}
+assembly.pose(1,layers[4])
+assert.equal(assembly.pick(camera,0,0)?.part,watch.deck)
+const phase=part('Balance').rotation.z
+assembly.pose(0)
+near(part('Balance').rotation.z,phase)
+layers.forEach(({part},i)=>assert(part.visible&&part.position.equals(homes[i])))
+watch.pose(engine.snapshot(state))
+console.log('Eight clear inspection layers, isolation, picking and reassembly passed.')
 
 // Normalize the internal assembly to the dial datum before probing it.
 rotor.scale.setScalar(1)

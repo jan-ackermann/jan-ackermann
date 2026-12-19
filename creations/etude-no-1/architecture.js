@@ -137,10 +137,10 @@ export function architectures(st,collection=[0,1,2]) {
     return g
   }
 
-  function oscillator(deck,upper,H,design){
+  function oscillator(regulator,upper,H,design,deck){
     const [x,y]=H
     const active=design===4
-    const b=group(deck,x,y,active?3.24:3.255),r=cal.regulator.balanceD/2
+    const b=group(regulator,x,y,active?3.24:3.255),r=cal.regulator.balanceD/2
     b.name='Balance'
     b.userData.moving=true
     // The larger smooth three-arm balance and a flat hairspring are shared
@@ -161,11 +161,11 @@ export function architectures(st,collection=[0,1,2]) {
     for(let i=0;i<N*2;i+=2)ii.push(i,i+1,i+3,i,i+3,i+2)
     geo.setAttribute('position',pts)
     geo.setIndex(ii)
-    const spring=mesh(deck,geo,new T.MeshBasicMaterial({color:0x5e82ae,side:T.DoubleSide}),x,y,3.66)
+    const spring=mesh(regulator,geo,new T.MeshBasicMaterial({color:0x5e82ae,side:T.DoubleSide}),x,y,3.66)
     spring.frustumCulled=false;spring.userData.moving=true
     if(active){
       spring.name='Balance spring'
-      balanceSupport(st,deck,upper,H,gold,detail?.stone??ruby)
+      balanceSupport(st,regulator,deck,upper,H,gold,detail?.stone??ruby)
       ring(b,heat,0,0,.35,.678,.14,.30,.025,polish)
       ring(b,steel,0,0,2.605-b.position.z,1.49,.14,.21,.028,polish).name='Roller table'
       const beta=atan2(engine.a.P[1]-y,engine.a.P[0]-x)-.6
@@ -194,7 +194,7 @@ export function architectures(st,collection=[0,1,2]) {
       pts.needsUpdate=true
     }
   }
-  function train(p,design,axes){
+  function train(p,design,axes,wheels,regulator){
     const {B,C,D,F,E,H,P}=axes
     const angle=atan2(H[1]-P[1],H[0]-P[0])
     const spin=[]
@@ -207,7 +207,7 @@ export function architectures(st,collection=[0,1,2]) {
         ['Q',-7.19,1.05,-8.33,1.62],['L',-12.59,2.78],
         ['Q',-15.90,3.45,-16.31,.88],['L',-16.85,.88]])
       const bevel=.036
-      trainSupport(st,p,main,axes,bevel)
+      trainSupport(st,p,wheels,regulator,main,axes,bevel)
       plate(p,main,1.26,metal(0x8a8a8c,20),bevel,.56-2*bevel)
     }else ring(p,spots,0,0,.96,16.93,0,.52,.08,polish)
     ring(p,polish,0,0,1.26,16.75,16.58,.096,.022)
@@ -228,7 +228,8 @@ export function architectures(st,collection=[0,1,2]) {
       const n=i===4?15:cal.pairs[i].a.n
       const z=[design===4?1.89:1.9,1.48,1.92,2.27,2.63][i]
       const shaft=design===4?(i===3?.14:i===4?.09:0):0
-      const g=gear(p,pos,z,n,r,[0,5,5,5,4][i],i===4?steel:brass,
+      const mount=i===4?regulator:wheels
+      const g=gear(mount,pos,z,n,r,[0,5,5,5,4][i],i===4?steel:brass,
         i===0?.22:design===4&&i===4?.14:.16,i===4?'escape':'train',shape,shaft)
       if(shaft)g.name=i===3?'Fourth wheel':'Escape wheel'
       spin.push(g)
@@ -253,10 +254,10 @@ export function architectures(st,collection=[0,1,2]) {
         }
       }
       if(shaft)continue
-      ring(p,steel,x,y,2.3,i===0?.42:i===4?.11:.18,0,2.04,.044,polish)
-      ring(p,bearing,x,y,3.04,i===4?.34:.48,0,.09,.022,polish)
+      ring(mount,steel,x,y,2.3,i===0?.42:i===4?.11:.18,0,2.04,.044,polish)
+      ring(mount,bearing,x,y,3.04,i===4?.34:.48,0,.09,.022,polish)
     }
-    const fork=group(p,...P,design===4?2.76:2.74)
+    const fork=group(regulator,...P,design===4?2.76:2.74)
     if(design===4){
       const {outline,bankX,bankY,stop}=engine.lever
       const shape=makeShape(outline.map(([x,y],i)=>[i?'L':'M',x,y]))
@@ -264,14 +265,14 @@ export function architectures(st,collection=[0,1,2]) {
       // No bevel here. Three's extrusion bevel grows into the pin slot.
       cut(fork,shape,0,.10,0,steel,polish).name='Pallet fork'
       fork.userData.moving=true
-      const banks=group(p,...P)
+      const banks=group(regulator,...P)
       banks.rotation.z=angle
       for(const sign of [-1,1]){
         ring(banks,steel,bankX,sign*bankY,2.065,stop,0,1.61,.012,polish).name='Banking pin'
         // The rubies mark the trial pallet reach, clear of the tooth sweep.
         ring(fork,ruby,-.46,sign*1.52,-.115,.125,0,.23,.012).name='Pallet probe'
       }
-      palletBridge(st,p,P)
+      palletBridge(st,regulator,P)
     }else{
       cut(fork,[['M',-1.32,2.17],['Q',-.46,1.37,.18,.25],['L',3.9,.2],['L',3.9,-.2],
         ['L',.18,-.25],['Q',-.46,-1.37,-1.32,-2.17],['Q',-.4,0,-1.32,2.17]],0,.073,.033,steel)
@@ -709,11 +710,15 @@ export function architectures(st,collection=[0,1,2]) {
       const w=gear(deck,[-8.4,i===3?-.73:-.08],2.24,44,3.42,5,steel,.16,'wind')
       bolt(w,0,0,.12,.50,-.56)
     }
-    const run=train(deck,i,a)
-    const tick=oscillator(deck,upper,a.H,i)
+    // Separate mounts let the inspection view translate whole assemblies
+    // without changing the local axes used by the running mechanism.
+    const wheels=i===4?group(rotor):deck
+    const regulator=i===4?group(rotor):deck
+    const run=train(deck,i,a,wheels,regulator)
+    const tick=oscillator(regulator,upper,a.H,i,deck)
     const settings=[traditional,saxon,twins,hybrid,single][i](upper,a)
-    const works=i===4?dialWorks(st,rotor,engine,{gear,bolt,heat,satinGold,plate,arc}):null
-    variants.push({rotor,upper,settings,works,engine:works?engine:null,pose(u){
+    const works=i===4?dialWorks(st,rotor,engine,{gear,heat,deck}):null
+    variants.push({rotor,deck,wheels,regulator,upper,settings,works,engine:works?engine:null,pose(u){
       run(u);tick(u)
       if(works){settings.wind(u);works.pose(u)}
     }})

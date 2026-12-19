@@ -6,7 +6,7 @@ import {buildDialE} from './face.js'
 // All gears have their own arbor. Looking at the dial flips X and Z.
 export function dialWorks(st,rotor,engine,tools){
   const {group,mesh,ring,steel,polish,brass,blue,graphite,rose,metal,cut}=st
-  const {gear,heat}=tools
+  const {gear,heat,deck}=tools
   const {a,spec,cm,mh,km,fs,is,rw}=engine
   const tau=2*Math.PI
   const lower=group(rotor),cover=group(lower)
@@ -100,7 +100,8 @@ export function dialWorks(st,rotor,engine,tools){
     ring(cover,steel,x,y,.455,.23,0,.5,.03,polish)
   }
   // Read the factory mark from the dial side when the dial is lifted.
-  const mark=group(lower,0,8.46,.69)
+  const mark=group(deck,0,8.46,.69)
+  mark.name='Mainplate inscription'
   mark.rotation.y=Math.PI
   st.printing(mark,0,0,0,14,3,c=>{
     c.font='.86px Georgia'

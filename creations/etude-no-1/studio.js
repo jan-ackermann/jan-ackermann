@@ -532,5 +532,5 @@ function bake(){
 }
 return {renderer,camera,scene,root,scale,refined,profile,strapSkin,datum,group,mesh,turn,ring,cut,wire,makeShape,metal,
   polish,steel,ratchet,graphite,recess,brass,rose,brown,blue,ruby,black,mirror,charcoal,
-  printing,arcText,screw,jewel,inverse,bake,exterior,caseback,crystal,blank,closed,stem,grip}
+  printing,arcText,screw,jewel,inverse,bake,exterior,back,caseback,crystal,blank,closed,stem,grip}
 }
