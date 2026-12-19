@@ -108,7 +108,28 @@ small a{pointer-events:auto;color:inherit;text-decoration:none}small a:hover{tex
     </button>
   </footer>
 </main>
-<script src="calibre.js"></script>
-<script type="module" src="watch.js"></script>
+<!-- Watch scripts. Refresh with node tests/etude-no-1.mjs --update-assets -->
+<script src="./calibre.js?v=4d8703ae44d2"></script>
+<script type="importmap">
+{
+  "imports": {
+    "./architecture.js": "./architecture.js?v=86b851392b8e",
+    "./case-e.js": "./case-e.js?v=142f9ca7a9e8",
+    "./engine.js": "./engine.js?v=6ef292938264",
+    "./escapement.js": "./escapement.js?v=ff4a7644fdbb",
+    "./exterior.js": "./exterior.js?v=1a65170445bd",
+    "./face.js": "./face.js?v=f79cf838df0c",
+    "./finishing.js": "./finishing.js?v=ced174423c9b",
+    "./inspection.js": "./inspection.js?v=efb6fafed8aa",
+    "./single.js": "./single.js?v=19dd9796a902",
+    "./strap-e.js": "./strap-e.js?v=b74bc515e284",
+    "./studio.js": "./studio.js?v=e5e3407ae0c5",
+    "./supports.js": "./supports.js?v=d7e162c69621",
+    "./works.js": "./works.js?v=d7f1a3178329"
+  }
+}
+</script>
+<script type="module" src="./watch.js?v=01fb5230f5c7"></script>
+<!-- End watch scripts -->
 </body>
 </html>

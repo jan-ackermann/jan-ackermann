@@ -1,10 +1,36 @@
 // Run with node tests/etude-no-1.mjs. Measure the website's meshes without WebGL.
 import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {readdirSync,readFileSync,writeFileSync} from 'node:fs'
 import * as T from '../creations/vendor/three.module.min.js'
 import cal from '../creations/etude-no-1/calibre.js'
 import {studio} from '../creations/etude-no-1/studio.js'
 import {architectures} from '../creations/etude-no-1/architecture.js'
 import {inspection} from '../creations/etude-no-1/inspection.js'
+
+// The CDN caches scripts longer than HTML. A query on watch.js alone
+// doesn't propagate to its imports, so version each dependency as well.
+const base=new URL('../creations/etude-no-1/',import.meta.url)
+const versioned=file=>{
+  const bytes=readFileSync(new URL(file,base))
+  return './'+file+'?v='+createHash('sha256').update(bytes).digest('hex').slice(0,12)
+}
+const modules=readdirSync(base).filter(f=>f.endsWith('.js')&&f!=='calibre.js'&&f!=='watch.js').sort()
+const imports=Object.fromEntries(modules.map(file=>['./'+file,versioned(file)]))
+const page=new URL('index.html',base)
+const html=readFileSync(page,'utf8')
+const scripts=[
+  '<script src="'+versioned('calibre.js')+'"></script>',
+  '<script type="importmap">',
+  JSON.stringify({imports},null,2),
+  '</script>',
+  '<script type="module" src="'+versioned('watch.js')+'"></script>'
+].join('\n')
+const block=/(<!-- Watch scripts\..*? -->\n)[\s\S]*?(?=<!-- End watch scripts -->)/
+assert.match(html,block)
+const updated=html.replace(block,'$1'+scripts+'\n')
+if(process.argv.includes('--update-assets'))writeFileSync(page,updated)
+else assert.ok(html===updated,'Stale watch scripts. Run node tests/etude-no-1.mjs --update-assets')
 
 globalThis.Calibre=cal
 const st=studio(null,{refined:true})
